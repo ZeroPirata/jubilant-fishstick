@@ -261,6 +261,7 @@ nav button.active::before {
   .sub-section:has(> .table-wrap) > .form-card { grid-row: 1 / span 2; max-width: none !important; margin-bottom: 0 !important; position: sticky; top: 62px; }
   .sub-section:has(> .table-wrap) > .list-controls,
   .sub-section:has(> .table-wrap) > .table-wrap { grid-column: 2; max-width: none !important; }
+  .sub-section:has(> .table-wrap) > .banner { grid-column: 2; max-width: none !important; }
 }
 .topbar {
   display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 22px;

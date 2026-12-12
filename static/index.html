@@ -940,6 +940,7 @@
         <button                data-perf="projects"     onclick="showPerfilTab('projects',this)">Projetos</button>
         <button                data-perf="certificates" onclick="showPerfilTab('certificates',this)">Certificados</button>
         <button                data-perf="languages"    onclick="showPerfilTab('languages',this)">Idiomas</button>
+        <button                data-perf="apitokens"    onclick="showPerfilTab('apitokens',this)">Acesso por API</button>
       </div>
 
       <!-- Importar currículo: envio → leitura pela IA → conferência → salvar -->
@@ -1158,6 +1159,43 @@
           <table class="table-cards">
             <thead><tr><th>Idioma</th><th>Nível</th><th></th></tr></thead>
             <tbody id="languages-body"><tr><td colspan="3" class="empty">Carregando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Acesso por API: tokens pessoais só de leitura -->
+      <div id="perf-apitokens" class="sub-section">
+        <div class="form-card" style="margin-bottom:20px;max-width:560px">
+          <h2>Novo token de API</h2>
+          <p class="card-note">Para ferramentas suas (um assistente de IA, um script) lerem as vagas: a pipeline, o Descobrir, o quadro de candidaturas e as rodadas da Seleção com IA. O token <b>só lê</b>: não cria, não altera e não apaga nada, e não abre o seu perfil nem o painel admin. Use no cabeçalho <code>Authorization: Bearer jp_…</code>.</p>
+          <div class="field"><label for="at-name">Nome *</label><input type="text" id="at-name" maxlength="60" placeholder="Ex.: Claude Duet no notebook" /></div>
+          <div class="field">
+            <label for="at-days">Validade</label>
+            <select id="at-days">
+              <option value="30">30 dias</option>
+              <option value="90" selected>90 dias</option>
+              <option value="365">1 ano</option>
+              <option value="never">Não vence</option>
+            </select>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" id="at-create-btn" onclick="createApiToken()">Criar token</button></div>
+        </div>
+
+        <div id="at-new" class="banner banner-warn hidden" style="max-width:560px">
+          <div style="flex:1;min-width:0">
+            <div class="banner-title">Copie o token agora: ele não aparece de novo</div>
+            <div class="field" style="margin:6px 0"><input type="text" id="at-new-value" class="mono" readonly onclick="this.select()" /></div>
+            <div class="form-actions">
+              <button class="btn btn-primary btn-sm" onclick="copyApiToken()">Copiar</button>
+              <button class="btn btn-ghost btn-sm" onclick="hideNewApiToken()">Já guardei</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="max-width:860px">
+          <table class="table-cards">
+            <thead><tr><th>Nome</th><th>Token</th><th>Último uso</th><th>Vence</th><th>Situação</th><th></th></tr></thead>
+            <tbody id="apitokens-body"><tr><td colspan="6" class="empty">Carregando...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1566,6 +1604,7 @@
 <script src="/static/js/applications.js"></script>
 <script src="/static/js/autoselect.js"></script>
 <script src="/static/js/profile.js"></script>
+<script src="/static/js/api_tokens.js"></script>
 <script src="/static/js/import.js"></script>
 <script src="/static/js/help.js"></script>
 <script src="/static/js/metrics.js"></script>

@@ -12,6 +12,9 @@ type ValidatedClaims struct {
 	UserID string
 	JTI    string
 	Exp    time.Time
+	// Scope vazio é a sessão do site (acesso total do usuário). Token pessoal de API
+	// vem com o escopo dele ("read": só leitura das vagas, ver internal/apitoken).
+	Scope string
 }
 
 type TokenProvider interface {

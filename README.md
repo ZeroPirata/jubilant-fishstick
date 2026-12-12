@@ -206,6 +206,7 @@ erDiagram
 | `ai_providers`, `ai_calls` | Cadeia de IA configurada no painel e registro de cada chamada |
 | `profile_imports`, `error_logs`, `security_events` | Importações, erros do pipeline e eventos de segurança |
 | `stack_aliases` | Normalização global de tecnologias |
+| `api_tokens` | Tokens pessoais de API: só o SHA-256 do token, prefixo para exibir, validade, último uso e revogação |
 
 Toda consulta passa por structs gerados pelo sqlc a partir de `repository/query/*.sql` — nada de SQL montado por concatenação. O schema evolui por migrations em `repository/migrations/`, aplicadas automaticamente quando o app sobe.
 
@@ -217,6 +218,7 @@ Toda consulta passa por structs gerados pelo sqlc a partir de `repository/query/
 |---|---|
 | Senha | Argon2id com pepper e salt aleatório |
 | Sessão | JWT HS256 com expiração; logout revoga o `jti` no Redis |
+| Token de API | `jp_` + 256 bits aleatórios; o banco guarda só o SHA-256. Só no cabeçalho `Authorization` (recusado em `?token=`), só `GET`/`HEAD` em `/jobs`, `/discovery/*`, `/applications` e `/auto-select/runs/*`; validade de 1 a 365 dias ou sem validade, revogação imediata, até 10 ativos por usuário |
 | Login | Bloqueio por IP após tentativas falhas, registrado em `security_events` |
 | Admin | Rotas `/admin/*` exigem admin; configurações de IA exigem master |
 | Arquivos | Download de PDF só pelo dono (`user_id` do caminho = do token) |
@@ -244,11 +246,11 @@ O painel de Métricas mostra ainda o histórico das chamadas de IA, usuários at
 
 ```mermaid
 flowchart LR
-    Push["git push main"] --> Version["Check version (servidor)<br/>maior que a do ar,<br/>data ≥ a dela"]
-    Push --> Test["Testes (GitHub)<br/>go test + race detector"]
-    Version --> Image["Imagem (GitHub)<br/>build → GHCR"]
-    Test --> Image
-    Image --> Deploy["Deploy (servidor)<br/>backup do banco → rsync →<br/>docker compose pull + up"]
+    Push["git push main"] --> Version["Check version<br/>maior que a do ar,<br/>data ≥ a dela"]
+    Push --> Test["CI (ci.yml)<br/>go test, govulncheck,<br/>race, Postgres descartável"]
+    Version --> Build["Imagem<br/>docker build no servidor"]
+    Test --> Build
+    Build --> Deploy["Deploy<br/>rsync → backup do banco →<br/>docker compose up"]
     Deploy --> Health["Healthcheck"] --> Smoke["Smoke test"] --> Done["✅ Produção"]
     Version -- "mesma versão ou dia anterior" --> Abort["❌ bloqueado"]
     Test -- "falha" --> Abort
@@ -256,7 +258,7 @@ flowchart LR
 
 - **Changelog:** o [`CHANGELOG.md`](CHANGELOG.md) diz o que cada versão mudou, da mais nova para a mais antiga. Toda versão nova ganha uma entrada lá (`## X.Y.Z (DD/MM/AAAA)`, uma frase de resumo e os tópicos) no mesmo commit que atualiza o `version.json`; o *Check version* barra versão sem entrada. O arquivo vai embutido no binário e aparece na aba **Novidades** do painel admin.
 - **Versão:** todo deploy atualiza o [`version.json`](version.json) (`{"version": "X.Y.Z", "date": "AAAA-MM-DD"}`). O passo *Check version* (`cmd/checkversion`) compara com o que está no ar e barra versão igual ou menor, ou data anterior. A versão vai embutida no binário e aparece nos logs e para o admin master.
-- **Servidor só baixa:** o servidor de produção é um notebook. Testes e build da imagem rodam nos runners do GitHub; a imagem vai para o GHCR com a tag do commit, e o servidor (runner próprio) só confere a versão, faz backup, baixa a imagem e reinicia. Nada é compilado nele.
+- **Tudo no servidor:** como na caderneta e no codebreaker, todos os jobs rodam no runner self-hosted do notebook, dentro de contêineres (nada instalado na máquina, nenhum minuto do GitHub). O `ci.yml` roda em todo push fora da `main` e em PR, e o deploy chama ele antes de montar a imagem. A imagem é montada no próprio servidor com a tag do commit, sem registro.
 - **Banco:** backup (`pg_dump`) antes de cada deploy, mantendo os 10 mais recentes; as migrations rodam na subida.
 
 ---
@@ -264,6 +266,8 @@ flowchart LR
 ## API
 
 Base `/api/v1`. Rotas protegidas exigem `Authorization: Bearer <jwt>`; as respostas vêm em `{"data": …}`.
+
+**Token pessoal (só leitura):** criado em **Perfil → Acesso por API** e usado como `Authorization: Bearer jp_…`. Lê a pipeline (`GET /jobs`, `/jobs/{id}`, `/jobs/{id}/application`, `/jobs/{id}/resumes`), o Descobrir (`GET /discovery/*`), o quadro (`GET /applications`) e as rodadas da Seleção com IA (`GET /auto-select/runs/{id}`). Qualquer outra rota ou método responde `403`; token vencido, revogado ou na URL responde `401`. Gerenciar: `GET /users/me/api-tokens` · `POST /users/me/api-tokens` `{name, expires_in_days?}` (1–365, padrão 90, `null` = não vence; o token só aparece nesta resposta) · `DELETE /users/me/api-tokens/{id}` (revoga). Só a sessão do site gerencia tokens.
 
 **Auth:** `POST /auth/register` · `POST /auth/login` · `POST /auth/logout` · `GET /me`
 
