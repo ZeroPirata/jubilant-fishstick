@@ -246,11 +246,11 @@ O painel de Métricas mostra ainda o histórico das chamadas de IA, usuários at
 
 ```mermaid
 flowchart LR
-    Push["git push main"] --> Version["Check version (servidor)<br/>maior que a do ar,<br/>data ≥ a dela"]
-    Push --> Test["Testes (GitHub)<br/>go test + race detector"]
-    Version --> Image["Imagem (GitHub)<br/>build → GHCR"]
-    Test --> Image
-    Image --> Deploy["Deploy (servidor)<br/>backup do banco → rsync →<br/>docker compose pull + up"]
+    Push["git push main"] --> Version["Check version<br/>maior que a do ar,<br/>data ≥ a dela"]
+    Push --> Test["CI (ci.yml)<br/>go test, govulncheck,<br/>race, Postgres descartável"]
+    Version --> Build["Imagem<br/>docker build no servidor"]
+    Test --> Build
+    Build --> Deploy["Deploy<br/>rsync → backup do banco →<br/>docker compose up"]
     Deploy --> Health["Healthcheck"] --> Smoke["Smoke test"] --> Done["✅ Produção"]
     Version -- "mesma versão ou dia anterior" --> Abort["❌ bloqueado"]
     Test -- "falha" --> Abort
@@ -258,7 +258,7 @@ flowchart LR
 
 - **Changelog:** o [`CHANGELOG.md`](CHANGELOG.md) diz o que cada versão mudou, da mais nova para a mais antiga. Toda versão nova ganha uma entrada lá (`## X.Y.Z (DD/MM/AAAA)`, uma frase de resumo e os tópicos) no mesmo commit que atualiza o `version.json`; o *Check version* barra versão sem entrada. O arquivo vai embutido no binário e aparece na aba **Novidades** do painel admin.
 - **Versão:** todo deploy atualiza o [`version.json`](version.json) (`{"version": "X.Y.Z", "date": "AAAA-MM-DD"}`). O passo *Check version* (`cmd/checkversion`) compara com o que está no ar e barra versão igual ou menor, ou data anterior. A versão vai embutida no binário e aparece nos logs e para o admin master.
-- **Servidor só baixa:** o servidor de produção é um notebook. Testes e build da imagem rodam nos runners do GitHub; a imagem vai para o GHCR com a tag do commit, e o servidor (runner próprio) só confere a versão, faz backup, baixa a imagem e reinicia. Nada é compilado nele.
+- **Tudo no servidor:** como na caderneta e no codebreaker, todos os jobs rodam no runner self-hosted do notebook, dentro de contêineres (nada instalado na máquina, nenhum minuto do GitHub). O `ci.yml` roda em todo push fora da `main` e em PR, e o deploy chama ele antes de montar a imagem. A imagem é montada no próprio servidor com a tag do commit, sem registro.
 - **Banco:** backup (`pg_dump`) antes de cada deploy, mantendo os 10 mais recentes; as migrations rodam na subida.
 
 ---

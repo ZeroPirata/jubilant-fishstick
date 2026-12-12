@@ -1,7 +1,7 @@
 services:
   app:
-    # No deploy, APP_IMAGE é a imagem construída no GitHub (ghcr.io/...:<commit>) e o
-    # servidor só baixa; sem ela, o compose constrói localmente com o Dockerfile.
+    # A imagem é montada no próprio servidor pelo deploy (jubilant-fishstick-app,
+    # também com a tag do commit); sem ela, o compose constrói com o Dockerfile.
     image: ${APP_IMAGE:-jubilant-fishstick-app}
     build:
       context: .

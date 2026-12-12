@@ -8,6 +8,7 @@ Tokens de API só de leitura: suas ferramentas leem as vagas sem a sua senha.
 - Nova aba **Acesso por API** no Perfil: crie um token com nome e validade (30 dias, 90 dias, 1 ano ou sem validade), copie na hora (ele não aparece de novo) e revogue quando quiser. A lista mostra o começo de cada token, o último uso e a situação.
 - O token **só lê**: a pipeline de vagas, o Descobrir, o quadro de candidaturas e o resultado das rodadas da Seleção com IA. Não cria, não altera nem apaga nada, e não abre o perfil, os tokens nem o painel admin.
 - Segurança: o servidor guarda só o hash do token; ele vale só no cabeçalho `Authorization` (nunca na URL); revogar corta o acesso na hora; até 10 tokens ativos por pessoa.
+- Bastidores: testes e deploy passam a rodar inteiros no servidor (testes, verificação de vulnerabilidades e race detector em contêiner, imagem montada lá mesmo, sem registro), e o Go sobe para 1.26.12 com `golang.org/x/net` 0.64.0, que corrigem falhas de segurança conhecidas.
 
 ## 0.6.0 (16/11/2026)
 Seu alvo no Descobrir: a lista entende "golang backend".

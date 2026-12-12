@@ -1,0 +1,60 @@
+name: CI
+
+# Todo push (menos main e os branches de trabalho do Claude) e PR. O deploy
+# (deploy.yml) chama este mesmo workflow antes de montar a imagem.
+#
+# 0.7.0: roda no servidor (runner self-hosted), dentro de contêineres, como a
+# caderneta e o codebreaker: não gasta minutos do GitHub e não precisa de nada
+# instalado na máquina.
+on:
+  push:
+    branches-ignore: [main, "claude/**"]
+  pull_request:
+  workflow_call:
+
+jobs:
+  test:
+    name: Tests
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      # Postgres descartável numa rede só deste teste (sem porta no host), para
+      # os testes de integração (JP_TEST_DATABASE_URL).
+      - name: Postgres
+        run: |
+          NET="jp-ci-${{ github.run_id }}-${{ github.run_attempt }}"
+          echo "CI_NET=$NET" >> "$GITHUB_ENV"
+          docker network create "$NET"
+          docker run -d --name "$NET-pg" --network "$NET" --network-alias pg \
+            -e POSTGRES_USER=jp -e POSTGRES_PASSWORD=jptest -e POSTGRES_DB=jp_test \
+            --tmpfs /var/lib/postgresql/data postgres:17-alpine
+          for i in $(seq 1 40); do docker exec "$NET-pg" pg_isready -U jp -d jp_test >/dev/null 2>&1 && exit 0; sleep 1; done
+          echo "Postgres não subiu"; docker logs "$NET-pg"; exit 1
+
+      # Falhas conhecidas no Go e nas bibliotecas que o código de fato chama
+      # (govulncheck) barram o deploy: a correção é subir a versão (go.mod,
+      # Dockerfile). O -race (imagem Debian, com gcc) vem por último: a falha
+      # ali aponta direto para condição de corrida. Os arquivos que o contêiner
+      # criar voltam para o dono do runner.
+      - name: Tests, govulncheck and race detector
+        run: |
+          GO_VERSION=$(grep '^go ' go.mod | awk '{print $2}')
+          docker run --rm --network "$CI_NET" --cpus=2 -v "$PWD:/src" -w /src \
+            -e GOFLAGS=-buildvcs=false -e OWNER="$(id -u):$(id -g)" \
+            -e JP_TEST_DATABASE_URL="postgres://jp:jptest@pg:5432/jp_test?sslmode=disable" \
+            -v jubilant-ci-gomod:/go/pkg/mod -v jubilant-ci-gocache:/root/.cache/go-build \
+            "golang:${GO_VERSION}" sh -c '
+              trap "chown -R $OWNER /src" EXIT
+              set -e
+              test -z "$(gofmt -l internal/apitoken internal/repository/apitokens)"
+              go vet ./cmd/... ./config/... ./database/... ./internal/... ./repository/...
+              nice -n 10 go test ./cmd/... ./config/... ./database/... ./internal/... ./repository/... -count=1 -timeout 300s
+              go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./cmd/... ./config/... ./database/... ./internal/... ./repository/...
+              nice -n 10 go test ./cmd/... ./config/... ./database/... ./internal/... ./repository/... -race -count=1 -timeout 900s'
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f "$CI_NET-pg" >/dev/null 2>&1 || true
+          docker network rm "$CI_NET" >/dev/null 2>&1 || true
