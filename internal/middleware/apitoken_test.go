@@ -166,3 +166,21 @@ func TestAPITokenScope_EscopoDesconhecidoBloqueia(t *testing.T) {
 		t.Errorf("escopo desconhecido = %d, quer 403", rec.Code)
 	}
 }
+
+func TestAPIToken_PerfilDeCarreira(t *testing.T) {
+	api, tok := newAPIStub(t)
+	h := chain(&tokenProviderStub{}, api, nil)
+	if code := do(h, "GET", "/users/me/career", "Bearer "+tok); code != http.StatusOK {
+		t.Errorf("GET /users/me/career com token de leitura = %d, quer 200", code)
+	}
+	for _, c := range []struct{ method, path string }{
+		{"PUT", "/users/me/career"}, {"POST", "/users/me/career"}, {"DELETE", "/users/me/career"},
+		{"GET", "/users/me"}, {"PUT", "/users/me/profile"}, {"GET", "/users/me/links"},
+		{"GET", "/users/me/experiences"}, {"POST", "/users/me/experiences"}, {"DELETE", "/users/me/skills/1"},
+		{"POST", "/jobs"}, {"DELETE", "/jobs/1"},
+	} {
+		if code := do(h, c.method, c.path, "Bearer "+tok); code != http.StatusForbidden {
+			t.Errorf("%s %s com token de leitura = %d, quer 403", c.method, c.path, code)
+		}
+	}
+}

@@ -267,11 +267,11 @@ flowchart LR
 
 Base `/api/v1`. Rotas protegidas exigem `Authorization: Bearer <jwt>`; as respostas vêm em `{"data": …}`.
 
-**Token pessoal (só leitura):** criado em **Perfil → Acesso por API** e usado como `Authorization: Bearer jp_…`. Lê a pipeline (`GET /jobs`, `/jobs/{id}`, `/jobs/{id}/application`, `/jobs/{id}/resumes`), o Descobrir (`GET /discovery/*`), o quadro (`GET /applications`) e as rodadas da Seleção com IA (`GET /auto-select/runs/{id}`). Qualquer outra rota ou método responde `403`; token vencido, revogado ou na URL responde `401`. Gerenciar: `GET /users/me/api-tokens` · `POST /users/me/api-tokens` `{name, expires_in_days?}` (1–365, padrão 90, `null` = não vence; o token só aparece nesta resposta) · `DELETE /users/me/api-tokens/{id}` (revoga). Só a sessão do site gerencia tokens.
+**Token pessoal (só leitura):** criado em **Perfil → Acesso por API** e usado como `Authorization: Bearer jp_…`. Lê a pipeline (`GET /jobs`, `/jobs/{id}`, `/jobs/{id}/application`, `/jobs/{id}/resumes`), o Descobrir (`GET /discovery/*`), o quadro (`GET /applications`) as rodadas da Seleção com IA (`GET /auto-select/runs/{id}`) e o perfil de carreira (`GET /users/me/career`: nome, resumo, experiências, formação, habilidades e projetos; sem e-mail, telefone, e-mail de contato nem links). Qualquer outra rota ou método responde `403`; token vencido, revogado ou na URL responde `401`. Gerenciar: `GET /users/me/api-tokens` · `POST /users/me/api-tokens` `{name, expires_in_days?}` (1–365, padrão 90, `null` = não vence; o token só aparece nesta resposta) · `DELETE /users/me/api-tokens/{id}` (revoga). Só a sessão do site gerencia tokens.
 
 **Auth:** `POST /auth/register` · `POST /auth/login` · `POST /auth/logout` · `GET /me`
 
-**Perfil** (`/users/me/...`): `GET` do perfil; `PUT profile` e `PUT links`; CRUD de `experiences`, `skills`, `projects`, `academic`, `certificates`, `languages`; importação em `POST import`, `GET/DELETE import/{id}` e `POST import/apply`.
+**Perfil** (`/users/me/...`): `GET` do perfil; `GET career` (perfil de carreira, sem dados de contato); `PUT profile` e `PUT links`; CRUD de `experiences`, `skills`, `projects`, `academic`, `certificates`, `languages`; importação em `POST import`, `GET/DELETE import/{id}` e `POST import/apply`.
 
 **Vagas e currículos:**
 

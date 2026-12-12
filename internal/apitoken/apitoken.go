@@ -70,6 +70,11 @@ var readPrefixes = []string{
 	"/auto-select/runs", // resultado das rodadas da Seleção com IA
 }
 
+// readExact são rotas liberadas só no caminho exato (nada abaixo delas).
+var readExact = []string{
+	"/users/me/career", // perfil de carreira: resumo, experiências, formação, habilidades, projetos
+}
+
 // ReadOnlyAllowed diz se um token só de leitura pode fazer esta requisição: só GET
 // (ou HEAD) e só nas áreas acima. Caminho que não está na forma canônica (com "..",
 // "//", "/." etc.) é recusado, para não escapar da lista.
@@ -83,6 +88,11 @@ func ReadOnlyAllowed(method, p string) bool {
 	// /jobs/events é o SSE, que fica fora da API comum e só aceita a sessão do site.
 	if p == "/jobs/events" {
 		return false
+	}
+	for _, ex := range readExact {
+		if p == ex {
+			return true
+		}
 	}
 	for _, pre := range readPrefixes {
 		if p == pre || strings.HasPrefix(p, pre+"/") {
