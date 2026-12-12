@@ -206,6 +206,7 @@ erDiagram
 | `ai_providers`, `ai_calls` | Cadeia de IA configurada no painel e registro de cada chamada |
 | `profile_imports`, `error_logs`, `security_events` | Importações, erros do pipeline e eventos de segurança |
 | `stack_aliases` | Normalização global de tecnologias |
+| `api_tokens` | Tokens pessoais de API: só o SHA-256 do token, prefixo para exibir, validade, último uso e revogação |
 
 Toda consulta passa por structs gerados pelo sqlc a partir de `repository/query/*.sql` — nada de SQL montado por concatenação. O schema evolui por migrations em `repository/migrations/`, aplicadas automaticamente quando o app sobe.
 
@@ -217,6 +218,7 @@ Toda consulta passa por structs gerados pelo sqlc a partir de `repository/query/
 |---|---|
 | Senha | Argon2id com pepper e salt aleatório |
 | Sessão | JWT HS256 com expiração; logout revoga o `jti` no Redis |
+| Token de API | `jp_` + 256 bits aleatórios; o banco guarda só o SHA-256. Só no cabeçalho `Authorization` (recusado em `?token=`), só `GET`/`HEAD` em `/jobs`, `/discovery/*`, `/applications` e `/auto-select/runs/*`; validade de 1 a 365 dias ou sem validade, revogação imediata, até 10 ativos por usuário |
 | Login | Bloqueio por IP após tentativas falhas, registrado em `security_events` |
 | Admin | Rotas `/admin/*` exigem admin; configurações de IA exigem master |
 | Arquivos | Download de PDF só pelo dono (`user_id` do caminho = do token) |
@@ -264,6 +266,8 @@ flowchart LR
 ## API
 
 Base `/api/v1`. Rotas protegidas exigem `Authorization: Bearer <jwt>`; as respostas vêm em `{"data": …}`.
+
+**Token pessoal (só leitura):** criado em **Perfil → Acesso por API** e usado como `Authorization: Bearer jp_…`. Lê a pipeline (`GET /jobs`, `/jobs/{id}`, `/jobs/{id}/application`, `/jobs/{id}/resumes`), o Descobrir (`GET /discovery/*`), o quadro (`GET /applications`) e as rodadas da Seleção com IA (`GET /auto-select/runs/{id}`). Qualquer outra rota ou método responde `403`; token vencido, revogado ou na URL responde `401`. Gerenciar: `GET /users/me/api-tokens` · `POST /users/me/api-tokens` `{name, expires_in_days?}` (1–365, padrão 90, `null` = não vence; o token só aparece nesta resposta) · `DELETE /users/me/api-tokens/{id}` (revoga). Só a sessão do site gerencia tokens.
 
 **Auth:** `POST /auth/register` · `POST /auth/login` · `POST /auth/logout` · `GET /me`
 

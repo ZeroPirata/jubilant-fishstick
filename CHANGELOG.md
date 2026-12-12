@@ -2,6 +2,13 @@
 
 O que cada versão do site mudou, da mais nova para a mais antiga. Toda versão publicada ganha uma entrada aqui antes de subir.
 
+## 0.7.0 (12/12/2026)
+Tokens de API só de leitura: suas ferramentas leem as vagas sem a sua senha.
+
+- Nova aba **Acesso por API** no Perfil: crie um token com nome e validade (30 dias, 90 dias, 1 ano ou sem validade), copie na hora (ele não aparece de novo) e revogue quando quiser. A lista mostra o começo de cada token, o último uso e a situação.
+- O token **só lê**: a pipeline de vagas, o Descobrir, o quadro de candidaturas e o resultado das rodadas da Seleção com IA. Não cria, não altera nem apaga nada, e não abre o perfil, os tokens nem o painel admin.
+- Segurança: o servidor guarda só o hash do token; ele vale só no cabeçalho `Authorization` (nunca na URL); revogar corta o acesso na hora; até 10 tokens ativos por pessoa.
+
 ## 0.6.0 (16/11/2026)
 Seu alvo no Descobrir: a lista entende "golang backend".
 

@@ -11,6 +11,7 @@ import (
 	adminRepo "hackton-treino/internal/repository/admin"
 	"hackton-treino/internal/profileimport"
 	"hackton-treino/internal/repository/aimetrics"
+	"hackton-treino/internal/repository/apitokens"
 	"hackton-treino/internal/repository/importlog"
 	"hackton-treino/internal/repository/usermetrics"
 	ucache "hackton-treino/internal/repository/cache"
@@ -74,6 +75,14 @@ func Setup(mux *http.ServeMux, logger *zap.Logger, db *pgxpool.Pool, cfg config.
 	setupLinkedInRoutes(protectedMux, logger, db)
 	setupDiscoveryRoutes(protectedMux, logger, db, disc)
 	setupSecurityRoutes(protectedMux, logger, secLog)
+
+	// Tokens pessoais de API (só leitura das vagas): o site cria e revoga; quem usa o
+	// token passa pelo AuthWithAPITokens + APITokenScopeMiddleware lá embaixo.
+	apiTokens := apitokens.New(db)
+	apiTokensH := handler.NewAPITokensHandler(logger, apiTokens)
+	protectedMux.HandleFunc("GET /users/me/api-tokens", apiTokensH.List)
+	protectedMux.HandleFunc("POST /users/me/api-tokens", apiTokensH.Create)
+	protectedMux.HandleFunc("DELETE /users/me/api-tokens/{id}", apiTokensH.Revoke)
 
 	logoutHandler := handler.NewLogoutHandler(logger, revoker)
 	protectedMux.Handle("POST /auth/logout", http.HandlerFunc(logoutHandler.Logout))
@@ -148,7 +157,12 @@ func Setup(mux *http.ServeMux, logger *zap.Logger, db *pgxpool.Pool, cfg config.
 
 	// ActivityMiddleware depois do Auth: precisa do usuário no contexto para registrar o último acesso.
 	activity := middleware.ActivityMiddleware(userMetrics, 5*time.Minute)
-	protectedHandler := middleware.RevocationMiddleware(revoker)(middleware.AuthMiddleware(jwtManager)(activity(protectedMux)))
+	// Token de API: o escopo (só GET nas vagas) é conferido antes de qualquer handler.
+	protectedHandler := middleware.RevocationMiddleware(revoker)(
+		middleware.AuthWithAPITokens(jwtManager, apiTokens)(
+			middleware.APITokenScopeMiddleware(activity(protectedMux)),
+		),
+	)
 	apiMux.Handle("/", protectedHandler)
 
 	apiHandler := middleware.TimeoutMiddleware(timeout)(apiMux)
