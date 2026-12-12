@@ -2,6 +2,12 @@
 
 O que cada versão do site mudou, da mais nova para a mais antiga. Toda versão publicada ganha uma entrada aqui antes de subir.
 
+## 0.7.1 (12/12/2026)
+O token de API também lê o seu perfil de carreira.
+
+- O token só de leitura passa a ler o perfil de carreira: nome, resumo, experiências, formação, habilidades e projetos, para a ferramenta comparar as vagas com o seu perfil.
+- Ficam de fora o e-mail, o telefone, o e-mail de contato, os links e tudo da conta. Escrita continua bloqueada.
+
 ## 0.7.0 (12/12/2026)
 Tokens de API só de leitura: suas ferramentas leem as vagas sem a sua senha.
 

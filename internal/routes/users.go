@@ -13,6 +13,9 @@ func setupUserRoutes(mux *http.ServeMux, logger *zap.Logger, db *pgxpool.Pool, r
 	h := handler.NewUserHandler(logger, db, rds)
 
 	mux.HandleFunc("GET /users/me", h.GetProfile)
+	// Perfil de carreira (sem e-mail, telefone, contato nem links): é o que o
+	// token de API só de leitura pode ler do perfil.
+	mux.HandleFunc("GET /users/me/career", handler.NewCareerHandler(logger, h.Users).Get)
 	mux.HandleFunc("PUT /users/me/profile", h.UpsertProfile)
 	mux.HandleFunc("PUT /users/me/links", h.UpsertLinks)
 

@@ -69,6 +69,8 @@ func TestReadOnlyAllowed(t *testing.T) {
 		{"GET", "/discovery/status", true},
 		{"GET", "/applications", true},
 		{"GET", "/auto-select/runs/abc", true},
+		{"GET", "/users/me/career", true},
+		{"HEAD", "/users/me/career", true},
 
 		// Escrita: nunca
 		{"POST", "/jobs", false},
@@ -84,6 +86,16 @@ func TestReadOnlyAllowed(t *testing.T) {
 		// Fora das áreas liberadas
 		{"GET", "/users/me", false},
 		{"GET", "/users/me/api-tokens", false},
+		{"GET", "/users/me/experiences", false},
+		{"GET", "/users/me/skills", false},
+		{"GET", "/users/me/links", false},
+		{"GET", "/users/me/career/x", false},
+		{"GET", "/users/me/careerx", false},
+		{"POST", "/users/me/career", false},
+		{"PUT", "/users/me/career", false},
+		{"DELETE", "/users/me/career", false},
+		{"PUT", "/users/me/profile", false},
+		{"POST", "/users/me/experiences", false},
 		{"GET", "/me", false},
 		{"GET", "/admin/users", false},
 		{"GET", "/admin/ai-settings", false},
