@@ -46,7 +46,7 @@ function payChip(p) {
 
 function paySub(p) {
   if (!p) return 'salário e benefícios';
-  if (p.verdict === 'sem_atual') return p.total_min != null ? `${payRange(p.total_min, p.total_max)}/mês` : 'preencha a sua atual';
+  if (p.verdict === 'sem_atual') return p.total_min != null ? `${payRange(p.total_min, p.total_max)}/mês` : (typeof _isMaster !== 'undefined' && _isMaster ? 'preencha a sua atual' : 'salário e benefícios');
   return payVerdictInfo[p.verdict]?.label.toLowerCase() || '';
 }
 
@@ -65,7 +65,10 @@ function renderPayPanel(j) {
   const info = payVerdictInfo[p.verdict] || payVerdictInfo.sem_atual;
 
   // Veredito
-  if (p.verdict === 'sem_atual') {
+  // A remuneração atual é só do admin master por enquanto: os outros não veem o convite.
+  if (p.verdict === 'sem_atual' && typeof _isMaster !== 'undefined' && !_isMaster) {
+    // sem caixa de veredito
+  } else if (p.verdict === 'sem_atual') {
     out.push(`<div class="pay-verdict pay-none"><b>Compare com o que você recebe hoje</b><p>Preencha a sua remuneração atual em <a href="#" onclick="payGoProfile(event)">Perfil → Remuneração atual</a> para ver se esta vaga fica acima ou abaixo.</p></div>`);
   } else if (p.verdict === 'sem_salario') {
     out.push(`<div class="pay-verdict pay-none"><b>O anúncio não informa o salário</b><p>Pesquise a faixa nos links abaixo e grave uma estimativa: a comparação com o seu atual (${brl(p.current)}/mês) aparece na hora.</p></div>`);

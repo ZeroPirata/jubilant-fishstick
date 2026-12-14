@@ -37,11 +37,9 @@ func setupJobRoutes(mux *http.ServeMux, logger *zap.Logger, db *pgxpool.Pool, bu
 	mux.HandleFunc("POST /jobs/{id}/application/events", h.AddApplicationEvent)
 	mux.HandleFunc("DELETE /jobs/{id}/application/events/{event_id}", h.DeleteApplicationEvent)
 
-	// Remuneração: a atual do usuário e a estimativa de salário de cada vaga.
+	// Estimativa de salário de cada vaga (a remuneração atual, só master, fica em
+	// routes.go, junto do MasterMiddleware).
 	comp := handler.NewCompensationHandler(logger, db)
-	mux.HandleFunc("GET /users/me/compensation", comp.Get)
-	mux.HandleFunc("PUT /users/me/compensation", comp.Save)
-	mux.HandleFunc("DELETE /users/me/compensation", comp.Delete)
 	mux.HandleFunc("PUT /jobs/{id}/pay-estimate", comp.SaveJobEstimate)
 	mux.HandleFunc("DELETE /jobs/{id}/pay-estimate", comp.SaveJobEstimate)
 

@@ -2,6 +2,13 @@
 
 O que cada versão do site mudou, da mais nova para a mais antiga. Toda versão publicada ganha uma entrada aqui antes de subir.
 
+## 0.8.1 (14/12/2026)
+Remuneração atual só para o admin master, por enquanto.
+
+- A aba **Perfil → Remuneração atual** e as rotas `/users/me/compensation` ficam restritas ao admin master; os outros perfis não veem a aba e recebem 403 nas rotas.
+- O resto continua para todos: salário e benefícios do anúncio, estimativa por vaga e links de pesquisa. Sem remuneração atual, a vaga só não mostra o veredito.
+- O token de API continua recebendo o veredito como antes.
+
 ## 0.8.0 (13/12/2026)
 Remuneração: cada vaga mostra se compensa frente ao que você recebe hoje.
 

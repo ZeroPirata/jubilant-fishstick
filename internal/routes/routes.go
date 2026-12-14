@@ -84,6 +84,14 @@ func Setup(mux *http.ServeMux, logger *zap.Logger, db *pgxpool.Pool, cfg config.
 	protectedMux.HandleFunc("POST /users/me/api-tokens", apiTokensH.Create)
 	protectedMux.HandleFunc("DELETE /users/me/api-tokens/{id}", apiTokensH.Revoke)
 
+	// Remuneração atual (Perfil → Remuneração atual): por enquanto só admin master.
+	// O token de API não entra aqui (fora do escopo de leitura).
+	compH := handler.NewCompensationHandler(logger, db)
+	masterOnly := middleware.MasterMiddleware(adminR)
+	protectedMux.Handle("GET /users/me/compensation", masterOnly(http.HandlerFunc(compH.Get)))
+	protectedMux.Handle("PUT /users/me/compensation", masterOnly(http.HandlerFunc(compH.Save)))
+	protectedMux.Handle("DELETE /users/me/compensation", masterOnly(http.HandlerFunc(compH.Delete)))
+
 	logoutHandler := handler.NewLogoutHandler(logger, revoker)
 	protectedMux.Handle("POST /auth/logout", http.HandlerFunc(logoutHandler.Logout))
 

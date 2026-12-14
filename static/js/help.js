@@ -108,7 +108,7 @@ const HELP_TOPICS = [
       },
       {
         title: 'Esta vaga compensa?',
-        body: `<p>Preencha <b>Perfil → Remuneração atual</b> (salário, VR/VA, plano de saúde, PLR) e cada vaga mostra se o total dela fica <b>acima</b>, <b>abaixo</b> ou <b>na faixa</b> do que você recebe hoje.</p>
+        body: `<p>Preencha <b>Perfil → Remuneração atual</b> (salário, VR/VA, plano de saúde, PLR; por enquanto só para o admin master) e cada vaga mostra se o total dela fica <b>acima</b>, <b>abaixo</b> ou <b>na faixa</b> do que você recebe hoje.</p>
           <ul><li>Salário e benefícios saem do texto do anúncio, sem IA; o trecho usado aparece na aba <b>Remuneração</b> da vaga</li>
           <li>Anúncio sem salário: a aba traz links para as páginas de salário do Glassdoor e do Indeed (eles não permitem leitura automática). Grave a faixa que achar, com a fonte: ela fica marcada como <b>estimada</b></li>
           <li>Benefício citado sem valor que você também tem entra com o seu valor de hoje, também marcado</li></ul>`,

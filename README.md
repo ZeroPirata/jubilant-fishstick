@@ -112,7 +112,7 @@ Cada fonte só entrou depois de verificar os termos de uso; as avaliadas e recus
 
 ## Remuneração: a vaga compensa?
 
-O usuário guarda quanto recebe hoje (Perfil → Remuneração atual: salário, regime, VR/VA, plano de saúde, PLR/bônus anual, outros; `user_compensation`). Cada vaga é avaliada por `internal/pay`, sem IA:
+O usuário guarda quanto recebe hoje (por enquanto só o admin master; Perfil → Remuneração atual: salário, regime, VR/VA, plano de saúde, PLR/bônus anual, outros; `user_compensation`). Cada vaga é avaliada por `internal/pay`, sem IA:
 
 1. **Anúncio.** `pay.Extract` lê do texto da vaga (o lido do site e o colado) o salário (valor, faixa, "a partir de", "até", por hora × 168, por ano ÷ 12), o regime e os benefícios com valor quando houver (VR/VA por dia × 22, cartão flexível, PLR anual ÷ 12...). Valor só conta como salário com palavra de salário antes e sem palavra de benefício, pretensão ou número da empresa; testado contra as 134 vagas do catálogo com R$.
 2. **Estimativa.** Sem salário no anúncio, a aba traz links das páginas de salário do Glassdoor e do Indeed para o cargo e a empresa (`pay.ResearchLinks`; o servidor não acessa esses sites, que proíbem acesso automatizado) e o usuário grava a faixa com fonte e link (`jobs.pay_estimate`, `PUT/DELETE /jobs/{id}/pay-estimate`).
@@ -282,7 +282,7 @@ Base `/api/v1`. Rotas protegidas exigem `Authorization: Bearer <jwt>`; as respos
 
 **Auth:** `POST /auth/register` · `POST /auth/login` · `POST /auth/logout` · `GET /me`
 
-**Perfil** (`/users/me/...`): `GET` do perfil; `GET/PUT/DELETE compensation` (remuneração atual); `GET career` (perfil de carreira, sem dados de contato); `PUT profile` e `PUT links`; CRUD de `experiences`, `skills`, `projects`, `academic`, `certificates`, `languages`; importação em `POST import`, `GET/DELETE import/{id}` e `POST import/apply`.
+**Perfil** (`/users/me/...`): `GET` do perfil; `GET/PUT/DELETE compensation` (remuneração atual, só admin master); `GET career` (perfil de carreira, sem dados de contato); `PUT profile` e `PUT links`; CRUD de `experiences`, `skills`, `projects`, `academic`, `certificates`, `languages`; importação em `POST import`, `GET/DELETE import/{id}` e `POST import/apply`.
 
 **Vagas e currículos:**
 
