@@ -95,14 +95,25 @@ const HELP_TOPICS = [
       },
       {
         title: 'A tela da vaga',
-        body: `<p>Clique numa vaga para ver tudo dela em quatro abas (use ← → para trocar):</p>
+        body: `<p>Clique numa vaga para ver tudo dela em abas (use ← → para trocar):</p>
           <ul><li><b>Compatibilidade</b>: análise da IA (pontos fortes, lacunas, recomendação) e stack × perfil</li>
+          <li><b>Remuneração</b>: salário e benefícios do anúncio (ou a sua estimativa) e se compensa frente à sua remuneração atual</li>
           <li><b>Palavras-chave</b>: os termos da vaga que o currículo cita, os que você tem no perfil mas ficaram de fora e os que o perfil não tem (sem IA)</li>
           <li><b>Currículos e cover letters</b>: PDFs, modelos, avaliação e apagar vários de uma vez</li>
           <li><b>Sobre a vaga</b>: resumo, descrição completa e de onde ela veio</li></ul>
           <p>O endereço (<code>#/vaga/…</code>) pode ser salvo ou aberto em outra aba; o F5 volta para a mesma tela.</p>`,
         visual: `<div class="hv-status">
           ${['Compatibilidade', 'Palavras-chave', 'Currículos', 'Sobre a vaga'].map((s, i) => `<span class="hv-pill" style="--i:${i}">${s}</span>`).join('<i>·</i>')}
+        </div>`,
+      },
+      {
+        title: 'Esta vaga compensa?',
+        body: `<p>Preencha <b>Perfil → Remuneração atual</b> (salário, VR/VA, plano de saúde, PLR) e cada vaga mostra se o total dela fica <b>acima</b>, <b>abaixo</b> ou <b>na faixa</b> do que você recebe hoje.</p>
+          <ul><li>Salário e benefícios saem do texto do anúncio, sem IA; o trecho usado aparece na aba <b>Remuneração</b> da vaga</li>
+          <li>Anúncio sem salário: a aba traz links para as páginas de salário do Glassdoor e do Indeed (eles não permitem leitura automática). Grave a faixa que achar, com a fonte: ela fica marcada como <b>estimada</b></li>
+          <li>Benefício citado sem valor que você também tem entra com o seu valor de hoje, também marcado</li></ul>`,
+        visual: `<div class="hv-status">
+          ${['💰 acima', '💰 na faixa', '💰 abaixo'].map((s, i) => `<span class="hv-pill" style="--i:${i}">${s}</span>`).join('<i>·</i>')}
         </div>`,
       },
       {

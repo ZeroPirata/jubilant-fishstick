@@ -424,6 +424,7 @@ type Job struct {
 	AutoSelected       bool               `json:"auto_selected"`
 	AutoScore          pgtype.Int4        `json:"auto_score"`
 	AutoReason         pgtype.Text        `json:"auto_reason"`
+	PayEstimate        []byte             `json:"pay_estimate"`
 }
 
 type JobAlertFeedback struct {
@@ -522,6 +523,12 @@ type UserCertificate struct {
 	CreatedAt           pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt           pgtype.Timestamptz `json:"updated_at"`
 	DeletedAt           pgtype.Timestamptz `json:"deleted_at"`
+}
+
+type UserCompensation struct {
+	UserID    pgtype.UUID        `json:"user_id"`
+	Data      []byte             `json:"data"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
 }
 
 type UserDiscoveryPreference struct {

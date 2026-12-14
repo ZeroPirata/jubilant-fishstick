@@ -53,7 +53,7 @@ func (q *Queries) WorkerRecoverStuckJobs(ctx context.Context, cutoff pgtype.Time
 const workerSelectPendingJobs = `-- name: WorkerSelectPendingJobs :many
 
 
-SELECT j.id, j.user_id, j.external_url, j.company_name, j.job_title, j.description, j.tech_stack, j.requirements, j.status, j.quality, j.language, j.mode, j.created_at, j.updated_at, j.deleted_at, j.fit_analysis, j.source_description, j.scraped_description, j.fresh_generation, j.application_stage, j.application_stage_at, j.auto_selected, j.auto_score, j.auto_reason
+SELECT j.id, j.user_id, j.external_url, j.company_name, j.job_title, j.description, j.tech_stack, j.requirements, j.status, j.quality, j.language, j.mode, j.created_at, j.updated_at, j.deleted_at, j.fit_analysis, j.source_description, j.scraped_description, j.fresh_generation, j.application_stage, j.application_stage_at, j.auto_selected, j.auto_score, j.auto_reason, j.pay_estimate
 FROM jobs j
 INNER JOIN user_accounts acc ON acc.id = j.user_id
 WHERE
@@ -104,6 +104,7 @@ func (q *Queries) WorkerSelectPendingJobs(ctx context.Context, maxCount int32) (
 			&i.AutoSelected,
 			&i.AutoScore,
 			&i.AutoReason,
+			&i.PayEstimate,
 		); err != nil {
 			return nil, err
 		}

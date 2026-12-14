@@ -333,6 +333,7 @@ function renderJobRow(j) {
         <span class="jl-status">${badge(j.status)}</span>
         ${appStageChip(j.application_stage)}
         ${autoTag(j)}
+        ${payChip(j.pay)}
         <span class="jl-quality">${jobQualityChip(j.id, quality, fit)}</span>
       </div>
       <div class="jl-actions job-actions-cell" data-status="${j.status}" data-lang="${j.language === 'en' ? 'en' : 'pt-br'}">${jobActions(j.id, j.status)}</div>

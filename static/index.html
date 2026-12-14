@@ -940,6 +940,7 @@
         <button                data-perf="projects"     onclick="showPerfilTab('projects',this)">Projetos</button>
         <button                data-perf="certificates" onclick="showPerfilTab('certificates',this)">Certificados</button>
         <button                data-perf="languages"    onclick="showPerfilTab('languages',this)">Idiomas</button>
+        <button                data-perf="pay"          onclick="showPerfilTab('pay',this)">Remuneração atual</button>
         <button                data-perf="apitokens"    onclick="showPerfilTab('apitokens',this)">Acesso por API</button>
       </div>
 
@@ -1160,6 +1161,28 @@
             <thead><tr><th>Idioma</th><th>Nível</th><th></th></tr></thead>
             <tbody id="languages-body"><tr><td colspan="3" class="empty">Carregando...</td></tr></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Remuneração atual: base da comparação "esta vaga compensa?" -->
+      <div id="perf-pay" class="sub-section">
+        <div class="form-card" style="max-width:620px">
+          <h2>Quanto você recebe hoje</h2>
+          <p class="card-note">Cada vaga compara o total dela (salário + benefícios) com este valor e mostra se fica acima ou abaixo. Valores por mês, menos a PLR/bônus, que é por ano (entra dividida por 12). Só você vê: o token de API recebe o veredito da vaga, não estes números.</p>
+          <div class="pay-form">
+            <div class="field"><label for="pc-salary">Salário bruto (R$/mês) *</label><input type="text" inputmode="decimal" id="pc-salary" placeholder="Ex.: 7500" /></div>
+            <div class="field"><label for="pc-regime">Regime</label><select id="pc-regime"><option value="">—</option><option value="clt">CLT</option><option value="pj">PJ</option></select></div>
+            <div class="field"><label for="pc-meal">VR/VA ou cartão de benefícios (R$/mês)</label><input type="text" inputmode="decimal" id="pc-meal" placeholder="Ex.: 900" /></div>
+            <div class="field"><label for="pc-health">Plano de saúde (R$/mês)</label><input type="text" inputmode="decimal" id="pc-health" placeholder="Quanto custaria pagar por fora" /></div>
+            <div class="field"><label for="pc-plr">PLR/bônus (R$/ano)</label><input type="text" inputmode="decimal" id="pc-plr" placeholder="Ex.: 12000" /></div>
+            <div class="field"><label for="pc-other">Outros benefícios (R$/mês)</label><input type="text" inputmode="decimal" id="pc-other" placeholder="Home office, academia…" /></div>
+            <div class="field pay-span"><label for="pc-note">Observação</label><input type="text" id="pc-note" maxlength="300" placeholder="Opcional" /></div>
+          </div>
+          <p class="card-note" id="pay-current-total" style="margin-top:8px">Carregando…</p>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="pc-save-btn" onclick="savePayCurrent()">Salvar</button>
+            <button class="btn btn-ghost" onclick="deletePayCurrent()">Apagar</button>
+          </div>
         </div>
       </div>
 
@@ -1605,6 +1628,7 @@
 <script src="/static/js/autoselect.js"></script>
 <script src="/static/js/profile.js"></script>
 <script src="/static/js/api_tokens.js"></script>
+<script src="/static/js/pay.js"></script>
 <script src="/static/js/import.js"></script>
 <script src="/static/js/help.js"></script>
 <script src="/static/js/metrics.js"></script>

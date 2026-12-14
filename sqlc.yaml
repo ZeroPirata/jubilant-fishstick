@@ -17,6 +17,7 @@ sql:
       - "repository/query/autoselect.sql"
       - "repository/query/linkedin.sql"
       - "repository/query/api_tokens.sql"
+      - "repository/query/compensation.sql"
     engine: "postgresql"
     gen:
       go:
