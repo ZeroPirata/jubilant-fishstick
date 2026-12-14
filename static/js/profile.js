@@ -20,6 +20,7 @@ function showPerfilTab(id, btn) {
     projects:     loadProjects,
     certificates: loadCertificates,
     languages:    loadLanguages,
+    pay:          loadPayCurrent,
     apitokens:    loadApiTokens,
   };
   loaders[id]?.();

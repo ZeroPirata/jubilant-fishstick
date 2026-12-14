@@ -19,7 +19,7 @@ O JobPipeline lê uma vaga, compara com o seu perfil e monta um currículo (e, s
 1. **Monte o perfil.** Importe o currículo que você já tem (PDF, DOCX, TXT ou o PDF do LinkedIn) ou cadastre experiências, habilidades (com nível), projetos, formação, certificados e idiomas. Tudo que vai para o currículo sai daqui.
 2. **Escolha a vaga.** Cole o link em *Nova vaga* (ou vários de uma vez, no lote) ou encontre uma no **Descobrir** e clique em *Gerar currículo*. Escolha o idioma e o que gerar: currículo e carta, só currículo ou só carta.
 3. **Acompanhe.** A lista de vagas se atualiza sozinha enquanto a vaga é lida, analisada e escrita.
-4. **Abra a vaga.** A tela da vaga tem quatro abas: *Compatibilidade* (análise da IA e stack × perfil), *Palavras-chave* (termos da vaga × último currículo × perfil, sem IA, para filtros de ATS), *Currículos e cover letters* e *Sobre a vaga*. O endereço (`#/vaga/<id>`) pode ser salvo e sobrevive ao F5.
+4. **Abra a vaga.** A tela da vaga tem as abas *Compatibilidade* (análise da IA e stack × perfil), *Remuneração* (salário e benefícios × a sua remuneração atual), *Palavras-chave* (termos da vaga × último currículo × perfil, sem IA, para filtros de ATS), *Currículos e cover letters* e *Sobre a vaga*. O endereço (`#/vaga/<id>`) pode ser salvo e sobrevive ao F5.
 5. **Baixe e avalie.** Gere o PDF em um dos quatro modelos e avalie o resultado: as avaliações ensinam o sistema a escrever do seu jeito.
 
 A aba **Ajuda**, dentro do app, explica tudo isso passo a passo, inclusive o que acontece por dentro.
@@ -107,6 +107,16 @@ Cada fonte só entrou depois de verificar os termos de uso; as avaliadas e recus
 **Buscas no LinkedIn.** O LinkedIn não entra no catálogo (os termos proíbem acesso automatizado). Em vez disso, o usuário salva buscas com os filtros que quiser (`user_linkedin_searches`, até 20) e abre o link no próprio navegador, logado. Nenhum filtro vem marcado. Uma URL de busca colada do LinkedIn é lida para preencher a busca: é o único jeito de obter o código do local (`geoId`). "Gerar pelo meu alvo" (`linkedinsearch.FromTarget`) monta as buscas com a busca booleana do LinkedIn, `("Golang" OR "Go developer" ...) AND (backend OR "back-end")`, porque "go" sozinho casa com qualquer texto; as geradas ficam marcadas (`auto`) e gerar de novo troca só elas. Montar e ler o link fica em `internal/linkedinsearch`; o servidor não acessa o LinkedIn.
 
 **Higiene do catálogo.** Vaga que some das buscas sai da lista em 36 h e é apagada em 7 dias; vaga publicada há mais de 45 dias não entra (e é removida, com log por fonte); vagas repetidas (mesmo título e empresa) aparecem uma vez.
+
+---
+
+## Remuneração: a vaga compensa?
+
+O usuário guarda quanto recebe hoje (Perfil → Remuneração atual: salário, regime, VR/VA, plano de saúde, PLR/bônus anual, outros; `user_compensation`). Cada vaga é avaliada por `internal/pay`, sem IA:
+
+1. **Anúncio.** `pay.Extract` lê do texto da vaga (o lido do site e o colado) o salário (valor, faixa, "a partir de", "até", por hora × 168, por ano ÷ 12), o regime e os benefícios com valor quando houver (VR/VA por dia × 22, cartão flexível, PLR anual ÷ 12...). Valor só conta como salário com palavra de salário antes e sem palavra de benefício, pretensão ou número da empresa; testado contra as 134 vagas do catálogo com R$.
+2. **Estimativa.** Sem salário no anúncio, a aba traz links das páginas de salário do Glassdoor e do Indeed para o cargo e a empresa (`pay.ResearchLinks`; o servidor não acessa esses sites, que proíbem acesso automatizado) e o usuário grava a faixa com fonte e link (`jobs.pay_estimate`, `PUT/DELETE /jobs/{id}/pay-estimate`).
+3. **Veredito.** Total da vaga = salário + benefícios com valor; benefício citado sem valor que o usuário também tem entra com o valor dele, marcado. Comparado com o total atual: *acima*, *abaixo* ou *na faixa*, com a diferença no meio da faixa. Tudo que é estimado fica marcado; CLT × PJ gera aviso.
 
 ---
 
@@ -206,6 +216,7 @@ erDiagram
 | `ai_providers`, `ai_calls` | Cadeia de IA configurada no painel e registro de cada chamada |
 | `profile_imports`, `error_logs`, `security_events` | Importações, erros do pipeline e eventos de segurança |
 | `stack_aliases` | Normalização global de tecnologias |
+| `user_compensation` | Remuneração atual do usuário (JSONB validado em `internal/pay`); a estimativa de salário de cada vaga fica em `jobs.pay_estimate` |
 | `api_tokens` | Tokens pessoais de API: só o SHA-256 do token, prefixo para exibir, validade, último uso e revogação |
 
 Toda consulta passa por structs gerados pelo sqlc a partir de `repository/query/*.sql` — nada de SQL montado por concatenação. O schema evolui por migrations em `repository/migrations/`, aplicadas automaticamente quando o app sobe.
@@ -271,7 +282,7 @@ Base `/api/v1`. Rotas protegidas exigem `Authorization: Bearer <jwt>`; as respos
 
 **Auth:** `POST /auth/register` · `POST /auth/login` · `POST /auth/logout` · `GET /me`
 
-**Perfil** (`/users/me/...`): `GET` do perfil; `GET career` (perfil de carreira, sem dados de contato); `PUT profile` e `PUT links`; CRUD de `experiences`, `skills`, `projects`, `academic`, `certificates`, `languages`; importação em `POST import`, `GET/DELETE import/{id}` e `POST import/apply`.
+**Perfil** (`/users/me/...`): `GET` do perfil; `GET/PUT/DELETE compensation` (remuneração atual); `GET career` (perfil de carreira, sem dados de contato); `PUT profile` e `PUT links`; CRUD de `experiences`, `skills`, `projects`, `academic`, `certificates`, `languages`; importação em `POST import`, `GET/DELETE import/{id}` e `POST import/apply`.
 
 **Vagas e currículos:**
 
@@ -280,6 +291,7 @@ Base `/api/v1`. Rotas protegidas exigem `Authorization: Bearer <jwt>`; as respos
 | GET / POST | `/jobs` | Listar (`status`, `quality`, `min_pct` 0–100, `stage` ready/applied/interview/offer/closed, `origin` auto/manual, `sort=fit`) / cadastrar `{url, company_name?, job_title?, description?, language, mode}` |
 | GET / PUT / DELETE | `/jobs/{id}` | Ver / editar / remover |
 | PUT | `/jobs/{id}/retry` | Refazer `{mode?, language?, fresh?}` |
+| PUT / DELETE | `/jobs/{id}/pay-estimate` | Grava / apaga a estimativa de salário `{salary_min?, salary_max?, regime?, meal?, health?, plr_annual?, other?, source?, source_url?, note?, estimated}`; `GET /jobs` e `/jobs/{id}` trazem `pay` (veredito e a conta) |
 | GET | `/applications` | Quadro de candidaturas (vagas concluídas e as que têm etapa) |
 | GET | `/jobs/{id}/application` | Etapa atual e histórico da candidatura |
 | POST | `/jobs/{id}/application/events` | Marca etapa ou anotação `{stage, note?, date?}` (`stage`: applied, interview, offer, hired, rejected, withdrawn, ready, note) |
@@ -354,6 +366,7 @@ Build de produção: `docker compose up -d --build` (imagem multi-stage: binári
 │   ├── appversion/        # version.json embutido
 │   ├── discovery/         # Fontes de vagas, varredura, indexação (techs, idioma, nível)
 │   ├── handler/           # HTTP: vagas, perfil, Descobrir, admin, UI e cache de assets
+│   ├── pay/               # Salário e benefícios do anúncio × remuneração atual
 │   ├── jobfit/            # Compatibilidade stack × habilidades (cálculo único) e palavras-chave
 │   ├── profileimport/     # Importação de currículo
 │   ├── repository/        # Acesso a dados por domínio (interfaces + sqlc)

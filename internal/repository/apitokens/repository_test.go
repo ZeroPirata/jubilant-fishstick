@@ -171,13 +171,20 @@ func TestIntegration_MigrationDown(t *testing.T) {
 	dsn := os.Getenv("JP_TEST_DATABASE_URL")
 	sqlDB, _ := sql.Open("pgx", dsn)
 	defer sqlDB.Close()
-	if err := goose.Down(sqlDB, "."); err != nil {
+	// Desce até antes da 00033 (api_tokens), e não "um passo": migrations mais novas
+	// (00034, remuneração) também precisam voltar limpas.
+	if err := goose.DownTo(sqlDB, ".", 32); err != nil {
 		t.Fatalf("down: %v", err)
 	}
 	var exists bool
 	pool.QueryRow(context.Background(), `SELECT to_regclass('api_tokens') IS NOT NULL`).Scan(&exists)
 	if exists {
 		t.Fatal("down não removeu api_tokens")
+	}
+	pool.QueryRow(context.Background(), `SELECT to_regclass('user_compensation') IS NOT NULL
+		OR EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'jobs' AND column_name = 'pay_estimate')`).Scan(&exists)
+	if exists {
+		t.Fatal("down não removeu user_compensation / jobs.pay_estimate")
 	}
 	if err := goose.Up(sqlDB, "."); err != nil {
 		t.Fatalf("up de novo: %v", err)

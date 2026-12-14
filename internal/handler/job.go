@@ -7,8 +7,10 @@ import (
 	"hackton-treino/internal/db"
 	"hackton-treino/internal/jobfit"
 	"hackton-treino/internal/middleware"
+	"hackton-treino/internal/pay"
 	"hackton-treino/internal/repository"
 	"hackton-treino/internal/repository/aliases"
+	"hackton-treino/internal/repository/compensation"
 	discoveryRepo "hackton-treino/internal/repository/discovery"
 	"hackton-treino/internal/repository/feedbacks"
 	"hackton-treino/internal/repository/jobs"
@@ -39,6 +41,7 @@ type JobHandler struct {
 	PDF       *PDFService
 	Bus       *sse.Bus
 	SecLog    secevents.Repository
+	Comp      compensation.Repository
 }
 
 func NewJobHandler(logger *zap.Logger, conn *pgxpool.Pool, pdf *PDFService, bus *sse.Bus, secLog secevents.Repository) *JobHandler {
@@ -49,6 +52,7 @@ func NewJobHandler(logger *zap.Logger, conn *pgxpool.Pool, pdf *PDFService, bus 
 		Users:       users.New(conn),
 		Aliases:     aliases.New(conn),
 		Catalog:     discoveryRepo.New(conn),
+		Comp:        compensation.New(conn),
 		PDF:         pdf,
 		Bus:         bus,
 		SecLog:      secLog,
@@ -234,6 +238,9 @@ func (h *JobHandler) ListJobs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Remuneração atual: uma leitura para a página toda (nil = não preenchida).
+	cur := h.currentPay(r.Context(), userID)
+
 	response := make([]Job, len(rows))
 	for i, j := range rows {
 		response[i] = Job{
@@ -264,6 +271,8 @@ func (h *JobHandler) ListJobs(w http.ResponseWriter, r *http.Request) {
 		if canFit {
 			h.attachFit(r.Context(), userID, &response[i], j.ID, j.TechStack, j.Status, j.Quality, skills, aliasMap)
 		}
+		ev := pay.Evaluate(pay.Extract(payText(j.ScrapedDescription.String, j.SourceDescription.String)), compensation.DecodeEstimate(j.PayEstimate), cur)
+		response[i].Pay = hideCurrentForToken(r.Context(), &ev)
 	}
 
 	writeList(w, http.StatusOK, response, size, cursor, total)
@@ -432,6 +441,18 @@ func (h *JobHandler) GetJob(w http.ResponseWriter, r *http.Request) {
 		if row, found, errC := h.Catalog.SelectByURL(r.Context(), j.ExternalUrl); errC == nil && found && row.Description != "" {
 			out.FullDescription, out.FullDescriptionFrom = &row.Description, "catalogo"
 		}
+	}
+
+	// Remuneração: salário e benefícios do anúncio (ou a estimativa gravada) × a atual.
+	{
+		full := ""
+		if out.FullDescription != nil {
+			full = *out.FullDescription
+		}
+		cur := h.currentPay(r.Context(), userID)
+		ev := pay.Evaluate(pay.Extract(payText(full, j.SourceDescription.String)), compensation.DecodeEstimate(j.PayEstimate), cur)
+		ev.Research = pay.ResearchLinks(j.JobTitle.String, j.CompanyName.String)
+		out.Pay = hideCurrentForToken(r.Context(), &ev)
 	}
 
 	skills, errS := h.Users.QuerySelectAllSkills(r.Context(), userID.String())
@@ -783,4 +804,23 @@ func (h *JobHandler) InsertFeedback(w http.ResponseWriter, r *http.Request) {
 // "en", o em português para o resto). Vazio é "não mudar".
 func validJobLanguage(lang string) bool {
 	return lang == "" || lang == "pt-br" || lang == "ptbr" || lang == "en"
+}
+
+// currentPay: a remuneração atual do usuário (nil se não preencheu ou sem repositório,
+// como nos testes).
+func (h *JobHandler) currentPay(ctx context.Context, userID pgtype.UUID) *pay.Current {
+	if h.Comp == nil {
+		return nil
+	}
+	c, _, _ := h.Comp.Get(ctx, userID)
+	return c
+}
+
+// hideCurrentForToken: pelo token de API (ferramentas do usuário) a vaga mostra o
+// veredito (acima/abaixo), mas não o valor da remuneração atual nem a diferença em %.
+func hideCurrentForToken(ctx context.Context, ev *pay.Evaluation) *pay.Evaluation {
+	if c, ok := middleware.GetAuthClaims(ctx); ok && c.Scope != "" {
+		ev.Current, ev.DiffPct = nil, nil
+	}
+	return ev
 }

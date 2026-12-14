@@ -2,6 +2,15 @@
 
 O que cada versão do site mudou, da mais nova para a mais antiga. Toda versão publicada ganha uma entrada aqui antes de subir.
 
+## 0.8.0 (13/12/2026)
+Remuneração: cada vaga mostra se compensa frente ao que você recebe hoje.
+
+- Nova aba **Remuneração atual** no Perfil: salário, regime (CLT/PJ), VR/VA, plano de saúde, PLR/bônus anual e outros benefícios. O total por mês é a base da comparação.
+- Nova aba **Remuneração** na tela da vaga: salário e benefícios lidos do anúncio (faixa, "a partir de", "até", valor por hora ou por ano; VR/VA por dia, cartão flexível, plano de saúde, PLR, Gympass...), com o trecho de onde saiu, a conta somando benefícios e o veredito: **acima**, **abaixo** ou **na faixa** do seu atual, com a diferença em %.
+- Anúncio sem salário: links para as páginas de salário do Glassdoor e do Indeed (o servidor não lê esses sites, que proíbem acesso automatizado) e um formulário para gravar a faixa que você achar, com fonte e link. Tudo que é estimado aparece marcado.
+- Benefício citado sem valor que você também tem (VR/VA, saúde, PLR) entra com o seu valor de hoje, marcado como aproximação. Regimes diferentes (CLT × PJ) geram um aviso.
+- A lista de vagas ganha o selo 💰 acima / abaixo / na faixa. Pelo token de API a vaga traz o veredito, mas não o valor da sua remuneração.
+
 ## 0.7.1 (12/12/2026)
 O token de API também lê o seu perfil de carreira.
 

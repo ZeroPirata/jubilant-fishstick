@@ -530,7 +530,7 @@ func (q *Queries) QuerySelectJobFitRows(ctx context.Context, arg QuerySelectJobF
 }
 
 const querySelectJobForUser = `-- name: QuerySelectJobForUser :one
-SELECT j.id, j.user_id, j.external_url, j.company_name, j.job_title, j.description, j.tech_stack, j.requirements, j.status, j.quality, j.language, j.mode, j.created_at, j.updated_at, j.deleted_at, j.fit_analysis, j.source_description, j.scraped_description, j.fresh_generation, j.application_stage, j.application_stage_at, j.auto_selected, j.auto_score, j.auto_reason
+SELECT j.id, j.user_id, j.external_url, j.company_name, j.job_title, j.description, j.tech_stack, j.requirements, j.status, j.quality, j.language, j.mode, j.created_at, j.updated_at, j.deleted_at, j.fit_analysis, j.source_description, j.scraped_description, j.fresh_generation, j.application_stage, j.application_stage_at, j.auto_selected, j.auto_score, j.auto_reason, j.pay_estimate
 FROM jobs j
 WHERE j.id = $1 AND j.user_id = $2 AND j.deleted_at IS NULL
 `
@@ -568,12 +568,13 @@ func (q *Queries) QuerySelectJobForUser(ctx context.Context, arg QuerySelectJobF
 		&i.AutoSelected,
 		&i.AutoScore,
 		&i.AutoReason,
+		&i.PayEstimate,
 	)
 	return i, err
 }
 
 const querySelectJobsByIds = `-- name: QuerySelectJobsByIds :many
-SELECT j.id, j.user_id, j.external_url, j.company_name, j.job_title, j.description, j.tech_stack, j.requirements, j.status, j.quality, j.language, j.mode, j.created_at, j.updated_at, j.deleted_at, j.fit_analysis, j.source_description, j.scraped_description, j.fresh_generation, j.application_stage, j.application_stage_at, j.auto_selected, j.auto_score, j.auto_reason, 0::BIGINT AS total_count
+SELECT j.id, j.user_id, j.external_url, j.company_name, j.job_title, j.description, j.tech_stack, j.requirements, j.status, j.quality, j.language, j.mode, j.created_at, j.updated_at, j.deleted_at, j.fit_analysis, j.source_description, j.scraped_description, j.fresh_generation, j.application_stage, j.application_stage_at, j.auto_selected, j.auto_score, j.auto_reason, j.pay_estimate, 0::BIGINT AS total_count
 FROM jobs j
 WHERE j.user_id = $1 AND j.deleted_at IS NULL AND j.id = ANY($2::UUID[])
 `
@@ -608,6 +609,7 @@ type QuerySelectJobsByIdsRow struct {
 	AutoSelected       bool               `json:"auto_selected"`
 	AutoScore          pgtype.Int4        `json:"auto_score"`
 	AutoReason         pgtype.Text        `json:"auto_reason"`
+	PayEstimate        []byte             `json:"pay_estimate"`
 	TotalCount         int64              `json:"total_count"`
 }
 
@@ -646,6 +648,7 @@ func (q *Queries) QuerySelectJobsByIds(ctx context.Context, arg QuerySelectJobsB
 			&i.AutoSelected,
 			&i.AutoScore,
 			&i.AutoReason,
+			&i.PayEstimate,
 			&i.TotalCount,
 		); err != nil {
 			return nil, err
@@ -659,7 +662,7 @@ func (q *Queries) QuerySelectJobsByIds(ctx context.Context, arg QuerySelectJobsB
 }
 
 const querySelectJobsForUser = `-- name: QuerySelectJobsForUser :many
-SELECT j.id, j.user_id, j.external_url, j.company_name, j.job_title, j.description, j.tech_stack, j.requirements, j.status, j.quality, j.language, j.mode, j.created_at, j.updated_at, j.deleted_at, j.fit_analysis, j.source_description, j.scraped_description, j.fresh_generation, j.application_stage, j.application_stage_at, j.auto_selected, j.auto_score, j.auto_reason, COUNT(*) OVER() AS total_count
+SELECT j.id, j.user_id, j.external_url, j.company_name, j.job_title, j.description, j.tech_stack, j.requirements, j.status, j.quality, j.language, j.mode, j.created_at, j.updated_at, j.deleted_at, j.fit_analysis, j.source_description, j.scraped_description, j.fresh_generation, j.application_stage, j.application_stage_at, j.auto_selected, j.auto_score, j.auto_reason, j.pay_estimate, COUNT(*) OVER() AS total_count
 FROM jobs j
 INNER JOIN user_accounts acc ON acc.id = j.user_id
 WHERE
@@ -715,6 +718,7 @@ type QuerySelectJobsForUserRow struct {
 	AutoSelected       bool               `json:"auto_selected"`
 	AutoScore          pgtype.Int4        `json:"auto_score"`
 	AutoReason         pgtype.Text        `json:"auto_reason"`
+	PayEstimate        []byte             `json:"pay_estimate"`
 	TotalCount         int64              `json:"total_count"`
 }
 
@@ -760,6 +764,7 @@ func (q *Queries) QuerySelectJobsForUser(ctx context.Context, arg QuerySelectJob
 			&i.AutoSelected,
 			&i.AutoScore,
 			&i.AutoReason,
+			&i.PayEstimate,
 			&i.TotalCount,
 		); err != nil {
 			return nil, err

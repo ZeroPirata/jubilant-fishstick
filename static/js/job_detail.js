@@ -4,11 +4,11 @@
 // texto completo lido do site e o que o usuário colou). Abre ao clicar na vaga em
 // Vagas, em "Currículos"/qualidade e em "Ver currículo" no Descobrir.
 
-// tab: painel aberto (fit | keywords | resumes | application | about). Como na Ajuda, um por vez em vez de
+// tab: painel aberto (fit | pay | keywords | resumes | application | about). Como na Ajuda, um por vez em vez de
 // uma página longa; continua o mesmo quando a tela recarrega sozinha (SSE).
 // app/stage/done: candidatura da vaga (applications.js), para atualizar só a aba dela.
 const _jd = { id: null, from: 'vagas', seq: 0, reloadTimer: null, language: '', tab: 'fit', app: null, stage: '', done: false };
-const _jdTabs = ['fit', 'keywords', 'resumes', 'application', 'about'];
+const _jdTabs = ['fit', 'pay', 'keywords', 'resumes', 'application', 'about'];
 
 const _jdModes = { full: 'Currículo e cover letter', resume_only: 'Só currículo', cover_only: 'Só cover letter' };
 const _jdSourceLabel = { processamento: 'lida do site no processamento', catalogo: 'do catálogo do Descobrir' };
@@ -110,6 +110,7 @@ function renderJobDetail(j, resumes, app) {
           ${j.fit && j.fit.items.length ? `<span class="jd-pct">${j.fit.coverage_pct}% da stack</span>` : ''}
           <span id="jd-app-chip">${appStageChip(app?.stage)}</span>
           ${autoTag(j)}
+          ${payChip(j.pay)}
         </div>
         <div class="jd-meta">${meta}</div>
       </div>
@@ -125,6 +126,7 @@ function renderJobDetail(j, resumes, app) {
   const fitSub = j.fit && j.fit.items.length ? `${j.fit.coverage_pct}% da stack` : (j.quality ? (qualityLabels[j.quality] || j.quality) : 'análise e stack');
   const tabs = [
     ['fit', 'Compatibilidade', fitSub, 'i-chart'],
+    ['pay', 'Remuneração', paySub(j.pay), 'i-chart'],
     ['keywords', 'Palavras-chave', jdKeywordsSub(j.keywords), 'i-search'],
     ['resumes', 'Currículos e cover letters', resumes.length ? `${resumes.length} ${resumes.length === 1 ? 'gerado' : 'gerados'}` : (running ? 'gerando…' : 'nenhum ainda'), 'i-jobs'],
     ['application', 'Candidatura', jdAppSub(app), 'i-board'],
@@ -144,6 +146,12 @@ function renderJobDetail(j, resumes, app) {
       <h3 class="jd-card-title">Compatibilidade</h3>
       ${j.auto_selected ? jdAutoBox(j) : ''}
       ${renderFitDetails({ stack: j.stacks || [], reqs: j.requirements || [], quality: j.quality, fit: j.fit, analysis: j.analysis })}
+    </div>`;
+
+  const payCard = `
+    <div class="jd-card" id="jd-pay" role="tabpanel"${_jd.tab === 'pay' ? '' : ' hidden'}>
+      <h3 class="jd-card-title">Remuneração</h3>
+      ${renderPayPanel(j)}
     </div>`;
 
   const keywords = `
@@ -198,7 +206,7 @@ function renderJobDetail(j, resumes, app) {
         </div>` : ''}
     </div>`;
 
-  return header + `<div class="jd-body">${nav}<div class="jd-stage">${fit + keywords + resumesCard + application + about}</div></div>`;
+  return header + `<div class="jd-body">${nav}<div class="jd-stage">${fit + payCard + keywords + resumesCard + application + about}</div></div>`;
 }
 
 // ── Candidatura (applications.js) ──

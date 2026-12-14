@@ -3,6 +3,7 @@ package handler
 import (
 	"hackton-treino/internal/db"
 	"hackton-treino/internal/jobfit"
+	"hackton-treino/internal/pay"
 	"hackton-treino/internal/resume"
 	"time"
 
@@ -54,6 +55,8 @@ type Job struct {
 	AutoSelected bool   `json:"auto_selected,omitempty"`
 	AutoScore    *int32 `json:"auto_score,omitempty"`
 	AutoReason   string `json:"auto_reason,omitempty"`
+	// Remuneração: salário e benefícios (anúncio ou estimativa) × a remuneração atual.
+	Pay *pay.Evaluation `json:"pay,omitempty"`
 }
 
 // Resume
