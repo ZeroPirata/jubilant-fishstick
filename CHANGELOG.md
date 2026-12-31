@@ -2,6 +2,13 @@
 
 O que cada versão do site mudou, da mais nova para a mais antiga. Toda versão publicada ganha uma entrada aqui antes de subir.
 
+## 0.8.2 (31/12/2026)
+Segurança: menos portas de entrada no servidor.
+
+- O cadastro de contas novas está fechado (`REGISTRATION_ENABLED=false`); quem já tem conta entra normalmente.
+- A porta do app no servidor só atende o próprio servidor: o acesso é sempre pelo endereço do site.
+- Outros sites não podem mais chamar a API pelo navegador (CORS só para o próprio site).
+
 ## 0.8.1 (14/12/2026)
 Remuneração atual só para o admin master, por enquanto.
 

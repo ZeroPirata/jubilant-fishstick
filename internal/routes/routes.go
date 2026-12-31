@@ -64,7 +64,7 @@ func Setup(mux *http.ServeMux, logger *zap.Logger, db *pgxpool.Pool, cfg config.
 	)
 
 	apiMux := http.NewServeMux()
-	setupAuthRoutes(AuthRoutes{Mux: apiMux, Logger: logger, Db: db, Hasher: hasher, Jwt: jwtManager, SecLog: secLog, Rds: rds})
+	setupAuthRoutes(AuthRoutes{Mux: apiMux, Logger: logger, Db: db, Hasher: hasher, Jwt: jwtManager, SecLog: secLog, Rds: rds, RegistrationEnabled: cfg.Server.RegistrationEnabled})
 
 	protectedMux := http.NewServeMux()
 	jobHandler := setupJobRoutes(protectedMux, logger, db, bus, secLog)

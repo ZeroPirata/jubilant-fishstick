@@ -333,7 +333,7 @@ O container sobe Go, PostgreSQL e Redis. Crie o `.env` a partir do [`.env.exampl
 
 | Grupo | Variáveis |
 |---|---|
-| Servidor | `SERVER_HOST`, `SERVER_PORT`, `CORS_ALLOWED_ORIGIN`, `CONTEXT_TIMEOUT`, `CANONICAL_HOST` e `LEGACY_HOSTS` (nome do site e nomes antigos que recebem 301) |
+| Servidor | `SERVER_HOST`, `SERVER_PORT`, `CORS_ALLOWED_ORIGIN`, `REGISTRATION_ENABLED` (`false` fecha o cadastro), `CONTEXT_TIMEOUT`, `CANONICAL_HOST` e `LEGACY_HOSTS` (nome do site e nomes antigos que recebem 301) |
 | PostgreSQL / Redis | `POSTGRES_*`, `REDIS_ADDR`, `REDIS_PASSWORD` |
 | IA de escrita | `API_PROVIDER` (`gemini`, `ollama` ou OpenAI-compatible), `API_KEY_AI`, `API_MODEL_AI`, `API_URL_AI` |
 | IA de leitura (opcional) | `SCRAPE_AI_ACTIVATE`, `SCRAPE_AI_PROVIDER`, `SCRAPE_AI_KEY`, `SCRAPE_AI_MODEL` |
