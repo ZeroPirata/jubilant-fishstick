@@ -22,6 +22,8 @@ type AuthHandler struct {
 	SecLog    secevents.Repository
 	Locker    lockout.Locker
 	dummyHash string
+	// RegistrationClosed: cadastro de contas novas fechado (REGISTRATION_ENABLED=false).
+	RegistrationClosed bool
 }
 
 func NewAuthHandler(logger *zap.Logger, conn *pgxpool.Pool, hasher *security.Hasher, jwt security.TokenProvider, secLog secevents.Repository, locker lockout.Locker) *AuthHandler {
@@ -43,6 +45,10 @@ func NewAuthHandler(logger *zap.Logger, conn *pgxpool.Pool, hasher *security.Has
 }
 
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
+	if h.RegistrationClosed {
+		writeError(w, http.StatusForbidden, "O cadastro de contas novas está fechado.")
+		return
+	}
 
 	var req Auth
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

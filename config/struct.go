@@ -39,6 +39,8 @@ type ServerConfig struct {
 	Host              string `env:"SERVER_HOST,required"`
 	Port              string `env:"SERVER_PORT,required"`
 	CORSAllowedOrigin string `env:"CORS_ALLOWED_ORIGIN" envDefault:"*"`
+	// RegistrationEnabled: false fecha o cadastro de contas novas (POST /auth/register dá 403).
+	RegistrationEnabled bool `env:"REGISTRATION_ENABLED" envDefault:"true"`
 	// CanonicalHost: o nome atual do site; LegacyHosts: nomes antigos que recebem 301
 	// para ele (separados por vírgula). Vazios, nada é redirecionado.
 	CanonicalHost string `env:"CANONICAL_HOST"`

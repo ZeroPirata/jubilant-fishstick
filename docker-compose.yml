@@ -13,8 +13,14 @@ services:
       # Nome do site; o antigo recebe 301 para ele (ver middleware.CanonicalHost).
       - CANONICAL_HOST=jobpipeline.gsbnunes.com.br
       - LEGACY_HOSTS=gerador-curriculo.gsbnunes.com.br
+      # Só o próprio site chama a API pelo navegador.
+      - CORS_ALLOWED_ORIGIN=https://jobpipeline.gsbnunes.com.br
+      # Cadastro de contas novas fechado; quem já tem conta entra normalmente.
+      - REGISTRATION_ENABLED=false
     ports:
-      - "${SERVER_PORT:-8080}:${SERVER_PORT:-8080}"
+      # Só no próprio servidor: o acesso de fora é pelo Cloudflare Tunnel (o Docker
+      # publica portas por fora do UFW).
+      - "127.0.0.1:${SERVER_PORT:-8080}:${SERVER_PORT:-8080}"
     volumes:
       - app_data:/app/storage
     # Nome estável para serviços do host (ex.: Ollama em http://host.docker.internal:11434),

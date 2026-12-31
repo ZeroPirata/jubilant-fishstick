@@ -24,11 +24,14 @@ type AuthRoutes struct {
 	Jwt    security.TokenProvider
 	SecLog secevents.Repository
 	Rds    *redis.Client
+	// RegistrationEnabled: false fecha o cadastro de contas novas.
+	RegistrationEnabled bool
 }
 
 func setupAuthRoutes(args AuthRoutes) {
 	locker := lockout.New(args.Rds)
 	h := handler.NewAuthHandler(args.Logger, args.Db, args.Hasher, args.Jwt, args.SecLog, locker)
+	h.RegistrationClosed = !args.RegistrationEnabled
 	// 10 tentativas por minuto por IP — suficiente para uso normal, bloqueia brute force.
 	limiter := middleware.NewRateLimiter(10, time.Minute).
 		OnBlocked(func(r *http.Request) {
